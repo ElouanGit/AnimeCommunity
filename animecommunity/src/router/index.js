@@ -9,7 +9,7 @@ const routes = [
     component: HomePage
   },
   {
-    path: '/details/',
+    path: '/details/:id',
     name: 'Details',
     component: DetailsPage,
     props: true

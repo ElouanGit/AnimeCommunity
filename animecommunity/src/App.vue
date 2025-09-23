@@ -6,13 +6,12 @@
 
         <ul class="nav-links">
           <li>
-            <router-link class="nav-item" to="/">
-              home
-            </router-link>
+            <router-link class="nav-item" to="/"> home </router-link>
           </li>
-          <li><router-link class="nav-item" to="/search">Search</router-link></li>
-        
-          <li><router-link class="nav-item" to="/about">About</router-link></li>
+          <li>
+            <router-link class="nav-item" to="/search">explore</router-link>
+          </li>
+          <li><router-link class="nav-item" to="/about">about</router-link></li>
         </ul>
 
         <div class="search-wrapper" ref="searchWrapper">
@@ -24,13 +23,19 @@
           />
 
           <ul v-if="results.length > 0" class="results-list">
-            <li 
-              v-for="anime in results" 
+            <li
+              v-for="anime in results"
               :key="anime.mal_id"
               class="result-item"
             >
-              <img :src="anime.images.jpg.image_url" alt="cover" />
-              <span>{{ anime.title }}</span>
+              <router-link
+                :to="`/details/${anime.mal_id}`"
+                class="result-link"
+                @click="clearSearch"
+              >
+                <img :src="anime.images.jpg.image_url" alt="cover" />
+                <span>{{ anime.title }}</span>
+              </router-link>
             </li>
           </ul>
         </div>
@@ -55,6 +60,11 @@ const searchWrapper = ref(null);
 
 let timeout = null;
 
+function clearSearch() {
+  search.value = "";
+  results.value = [];
+}
+
 watch(search, (newVal) => {
   clearTimeout(timeout);
   if (newVal.trim() === "") {
@@ -65,7 +75,9 @@ watch(search, (newVal) => {
   timeout = setTimeout(async () => {
     try {
       const res = await fetch(
-        `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(newVal)}&limit=5`
+        `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(
+          newVal
+        )}&limit=15`
       );
       const data = await res.json();
       results.value = data.data;
@@ -74,7 +86,6 @@ watch(search, (newVal) => {
     }
   }, 400);
 });
-
 
 function handleClickOutside(event) {
   if (searchWrapper.value && !searchWrapper.value.contains(event.target)) {
@@ -120,6 +131,7 @@ onBeforeUnmount(() => {
   border-radius: 50px;
   width: 100%;
   max-width: 1400px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
 .logo {
@@ -150,7 +162,7 @@ onBeforeUnmount(() => {
 .nav-item:hover {
   background: white;
   color: red;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
 }
 
 .search-wrapper {
@@ -179,11 +191,14 @@ onBeforeUnmount(() => {
   width: 100%;
   background: white;
   border-radius: 20px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
   list-style: none;
   margin: 0.4rem 0 0 0;
   padding: 0.5rem 0;
   z-index: 1000;
+
+  max-height: 300px;
+  overflow-y: auto;
 }
 
 .result-item {
@@ -213,6 +228,13 @@ onBeforeUnmount(() => {
   gap: 1rem;
 }
 
+.result-link {
+  color: black;
+  text-decoration: none;
+  display: flex;
+  gap: 5px;
+}
+
 .btn {
   padding: 12px 2.2rem;
   border: 1px solid black;
@@ -227,6 +249,6 @@ onBeforeUnmount(() => {
   background: red;
   color: white;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 </style>
