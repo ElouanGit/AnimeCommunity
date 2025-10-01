@@ -41,8 +41,16 @@
         </div>
 
         <div class="actions">
-          <button class="btn">S'inscrire</button>
+          <router-link
+          to="/form"
+          >
+            <button class="btn">S'inscrire</button>
+          </router-link>
+          <router-link
+          to="/form"
+          >
           <button class="btn">Connexion</button>
+          </router-link>
         </div>
       </nav>
     </div>
@@ -128,7 +136,7 @@ onBeforeUnmount(() => {
   gap: 3rem;
   background: red;
   padding: 18px 3rem;
-  border-radius: 50px;
+  border-radius: 20px;
   width: 100%;
   max-width: 1400px;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
